@@ -1,0 +1,33 @@
+{
+  "name": "rtrwh-assessment-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Rooftop Rainwater Harvesting Assessment Tool",
+  "main": "server.js",
+  "scripts": {
+    "start": "cross-env HOST=127.0.0.1 PORT=5000 NODE_ENV=development node server.js",
+    "start:5001": "cross-env HOST=127.0.0.1 PORT=5001 NODE_ENV=development node server.js",
+    "dev": "cross-env HOST=127.0.0.1 PORT=5000 NODE_ENV=development nodemon server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["rainwater", "harvesting", "assessment", "water", "conservation"],
+  "author": "RTRWH Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongoose": "^7.5.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.0.0",
+    "express-rate-limit": "^6.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "cross-env": "^7.0.3"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

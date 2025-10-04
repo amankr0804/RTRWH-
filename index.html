@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTRWH Assessment Tool - Harvest Rain, Recharge Life</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Add Leaflet CSS and JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-brand">
+                <i class="fas fa-droplet"></i>
+                <h1 data-translate="app.title">RTRWH Assessment</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="#home" class="nav-link active" data-translate="nav.home">Home</a>
+                <a href="#assessment" class="nav-link" data-translate="nav.assessment">Assessment</a>
+                <a href="#info" class="nav-link" data-translate="nav.info">Learn More</a>
+                <a href="#reports" class="nav-link" data-translate="nav.reports">Reports</a>
+                <a href="#settings" class="nav-link" data-translate="nav.settings" style="display: none;">Settings</a>
+            </nav>
+            <div class="header-controls">
+                <!-- Authentication Controls -->
+                <div class="auth-controls" id="authControls">
+                    <button class="btn-auth btn-login" onclick="showAuthModal('login')" data-translate="auth.login">Login</button>
+                    <button class="btn-auth btn-register" onclick="showAuthModal('register')" data-translate="auth.register">Register</button>
+                </div>
+                
+                <!-- User Menu (hidden by default) -->
+                <div class="user-menu hidden" id="userMenu">
+                    <div class="user-avatar" id="userAvatar">
+                        <i class="fas fa-user"></i>
+                        <span class="user-name" id="userName">User</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="user-dropdown hidden" id="userDropdown">
+                        <a href="#settings" class="dropdown-item" data-translate="nav.settings">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="#reports" class="dropdown-item" data-translate="nav.my_reports">
+                            <i class="fas fa-chart-bar"></i> My Reports
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item" onclick="window.app.auth.logout()" data-translate="auth.logout">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Language Selector -->
+                <div class="language-selector">
+                    <select id="languageSelect" onchange="window.Translation && window.Translation.changeLanguage ? window.Translation.changeLanguage(this.value) : null">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="mr">मराठी</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Landing/Home Section -->
+        <section id="home" class="section active landing-section">
+            <div class="landing-hero">
+                <div class="hero-background">
+                    <div class="rain-animation"></div>
+                    <div class="water-ripples"></div>
+                </div>
+                <div class="container">
+                    <div class="hero-content">
+                        <div class="hero-text">
+                            <h1 class="main-title" data-translate="hero.title">Harvest Rain, Recharge Life</h1>
+                            <h2 class="sub-title" data-translate="hero.subtitle">Assess Your Rooftop Rainwater Potential in Minutes</h2>
+                            <p class="hero-description" data-translate="hero.description">
+                                A smart digital platform to calculate Rooftop Rainwater Harvesting (RTRWH) 
+                                and Artificial Recharge feasibility for sustainable groundwater conservation.
+                            </p>
+                            
+                            <div class="hero-actions">
+                                <button onclick="startAssessment()" class="btn-primary large" data-translate="hero.start">
+                                    <i class="fas fa-calculator"></i>
+                                    Start Assessment
+                                </button>
+                                <button onclick="navigateToSection('info')" class="btn-secondary large" data-translate="hero.learn">
+                                    <i class="fas fa-info-circle"></i>
+                                    Learn More
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="hero-visual">
+                            <div class="water-cycle-animation">
+                                <div class="cloud">
+                                    <i class="fas fa-cloud-rain"></i>
+                                </div>
+                                <div class="rain-drops"></div>
+                                <div class="house">
+                                    <i class="fas fa-home"></i>
+                                </div>
+                                <div class="collection-tank">
+                                    <i class="fas fa-database"></i>
+                                </div>
+                                <div class="ground-recharge">
+                                    <i class="fas fa-arrow-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="quick-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-droplet"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 data-translate="stats.potential">100K+ Liters</h3>
+                                <p data-translate="stats.potential_desc">Average Annual Potential</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 data-translate="stats.households">50K+ Households</h3>
+                                <p data-translate="stats.households_desc">Can Benefit Nationwide</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 data-translate="stats.conservation">30% Savings</h3>
+                                <p data-translate="stats.conservation_desc">in Water Bills</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 data-translate="stats.recharge">Groundwater</h3>
+                                <p data-translate="stats.recharge_desc">Recharge & Conservation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Assessment Section -->
+        <section id="assessment" class="section assessment-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-calculator"></i> <span data-translate="assessment.title">RTRWH Feasibility Assessment</span></h2>
+                    <p data-translate="assessment.subtitle">Enter your details to calculate rainwater harvesting potential and get personalized recommendations</p>
+                </div>
+                
+                <div class="assessment-container">
+                    <!-- Progress Indicator -->
+                    <div class="progress-indicator">
+                        <div class="progress-step active" data-step="1">
+                            <div class="step-circle">1</div>
+                            <span data-translate="progress.location">Location</span>
+                        </div>
+                        <div class="progress-step" data-step="2">
+                            <div class="step-circle">2</div>
+                            <span data-translate="progress.property">Property Details</span>
+                        </div>
+                        <div class="progress-step" data-step="3">
+                            <div class="step-circle">3</div>
+                            <span data-translate="progress.results">Results</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 1: Location Input -->
+                    <div class="assessment-step active" id="step1">
+                        <div class="step-content">
+                            <h3 data-translate="step1.title">Location Information</h3>
+                            <p data-translate="step1.description">Select your state and district to access local rainfall data and groundwater information</p>
+                            
+                            <div class="input-section">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="stateSelect" data-translate="step1.state">Select State</label>
+                                        <select id="stateSelect" onchange="loadDistricts(this.value)">
+                                            <option value="" data-translate="step1.state_placeholder">Choose your state</option>
+                                            <option value="andhra-pradesh">Andhra Pradesh</option>
+                                            <option value="arunachal-pradesh">Arunachal Pradesh</option>
+                                            <option value="assam">Assam</option>
+                                            <option value="bihar">Bihar</option>
+                                            <option value="chhattisgarh">Chhattisgarh</option>
+                                            <option value="goa">Goa</option>
+                                            <option value="gujarat">Gujarat</option>
+                                            <option value="haryana">Haryana</option>
+                                            <option value="himachal-pradesh">Himachal Pradesh</option>
+                                            <option value="jharkhand">Jharkhand</option>
+                                            <option value="karnataka">Karnataka</option>
+                                            <option value="kerala">Kerala</option>
+                                            <option value="madhya-pradesh">Madhya Pradesh</option>
+                                            <option value="maharashtra">Maharashtra</option>
+                                            <option value="manipur">Manipur</option>
+                                            <option value="meghalaya">Meghalaya</option>
+                                            <option value="mizoram">Mizoram</option>
+                                            <option value="nagaland">Nagaland</option>
+                                            <option value="odisha">Odisha</option>
+                                            <option value="punjab">Punjab</option>
+                                            <option value="rajasthan">Rajasthan</option>
+                                            <option value="sikkim">Sikkim</option>
+                                            <option value="tamil-nadu">Tamil Nadu</option>
+                                            <option value="telangana">Telangana</option>
+                                            <option value="tripura">Tripura</option>
+                                            <option value="uttar-pradesh">Uttar Pradesh</option>
+                                            <option value="uttarakhand">Uttarakhand</option>
+                                            <option value="west-bengal">West Bengal</option>
+                                            <option value="delhi">Delhi</option>
+                                            <option value="chandigarh">Chandigarh</option>
+                                            <option value="jammu-kashmir">Jammu & Kashmir</option>
+                                            <option value="ladakh">Ladakh</option>
+                                            <option value="puducherry">Puducherry</option>
+                                            <option value="andaman-nicobar">Andaman & Nicobar Islands</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="districtSelect" data-translate="step1.district">Select District</label>
+                                        <select id="districtSelect" onchange="validateLocation()" disabled>
+                                            <option value="" data-translate="step1.district_placeholder">First select your state</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="userNameInput" data-translate="step1.name">Your Name (Optional)</label>
+                                    <input type="text" id="userNameInput" placeholder="Enter your name" data-translate-placeholder="step1.name_placeholder">
+                                </div>
+                                
+                                <div id="locationDetails" class="location-details" style="display: none;">
+                                    <h4 data-translate="step1.location_details">Selected Location Details</h4>
+                                    <div class="detail-grid">
+                                        <div class="form-group">
+                                            <label data-translate="step1.selected_state">Selected State:</label>
+                                            <span id="selectedState" class="readonly-field">-</span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label data-translate="step1.selected_district">Selected District:</label>
+                                            <span id="selectedDistrict" class="readonly-field">-</span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editableRainfall" data-translate="step1.annual_rainfall">Annual Rainfall (mm/year):</label>
+                                            <input type="number" id="editableRainfall" class="editable-field" data-translate-placeholder="step1.rainfall_placeholder" placeholder="Enter rainfall data" min="0" max="5000">
+                                            <small data-translate="step1.rainfall_help">You can modify this value if you have more accurate local data</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editableAquifer" data-translate="step1.principal_aquifer">Principal Aquifer:</label>
+                                            <select id="editableAquifer" class="editable-field">
+                                                <option value="Deccan Trap">Deccan Trap</option>
+                                                <option value="Hard Rock">Hard Rock</option>
+                                                <option value="Alluvium">Alluvium</option>
+                                                <option value="Sedimentary">Sedimentary</option>
+                                                <option value="Crystalline">Crystalline</option>
+                                                <option value="Coastal Alluvium">Coastal Alluvium</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                            <small data-translate="step1.aquifer_help">Select the aquifer type in your area</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editableWaterDepth" data-translate="step1.water_table_depth">Water Table Depth (meters):</label>
+                                            <input type="text" id="editableWaterDepth" class="editable-field" data-translate-placeholder="step1.water_depth_placeholder" placeholder="e.g., 10-30m or 15m">
+                                            <small data-translate="step1.water_depth_help">Enter depth to water table in your area</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editableSoilType" data-translate="step1.soil_type">Soil Type:</label>
+                                            <select id="editableSoilType" class="editable-field">
+                                                <option value="Black Cotton Soil">Black Cotton Soil</option>
+                                                <option value="Sandy Clay">Sandy Clay</option>
+                                                <option value="Red Soil">Red Soil</option>
+                                                <option value="Alluvial Soil">Alluvial Soil</option>
+                                                <option value="Laterite Soil">Laterite Soil</option>
+                                                <option value="Sandy Soil">Sandy Soil</option>
+                                                <option value="Clay Soil">Clay Soil</option>
+                                                <option value="Mixed">Mixed</option>
+                                            </select>
+                                            <small data-translate="step1.soil_help">Select the predominant soil type</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="waterSource" data-translate="step1.water_source">Current Water Source:</label>
+                                            <select id="waterSource" class="editable-field">
+                                                <option value="Municipal">Municipal Supply (₹15/1000L)</option>
+                                                <option value="Tanker">Tanker Water (₹350/1000L)</option>
+                                                <option value="Borewell">Borewell (₹50/1000L)</option>
+                                            </select>
+                                            <small data-translate="step1.water_source_help">Select your primary water source for cost comparison</small>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="climateZone" data-translate="step1.climate_zone">Climate Zone:</label>
+                                            <select id="climateZone" class="editable-field">
+                                                <option value="Urban">Urban (Moderate humidity)</option>
+                                                <option value="Coastal">Coastal (High humidity)</option>
+                                                <option value="Arid">Arid/Semi-arid (Low humidity)</option>
+                                                <option value="Hilly">Hilly/Mountain (Cool climate)</option>
+                                            </select>
+                                            <small data-translate="step1.climate_help">Select climate zone for accurate evaporation calculations</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="step-actions">
+                                <button onclick="nextStep(2)" class="btn-primary" disabled id="step1Next" data-translate="common.next">
+                                    Next <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Property Details -->
+                    <div class="assessment-step" id="step2">
+                        <div class="step-content">
+                            <h3 data-translate="step2.title">Property Details</h3>
+                            <p data-translate="step2.description">Provide information about your roof and property for accurate calculations</p>
+                            
+                            <div class="input-section">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="roofArea" data-translate="step2.roof_area">Roof Area (m²)</label>
+                                        <input type="number" id="roofArea" placeholder="e.g., 100" min="1" step="0.1" data-translate-placeholder="step2.roof_area_placeholder">
+                                        <small data-translate="step2.roof_area_help">Measure length × width of your roof</small>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="dwellersCount" data-translate="step2.dwellers">Number of Dwellers</label>
+                                        <input type="number" id="dwellersCount" placeholder="e.g., 4" min="1" max="20" data-translate-placeholder="step2.dwellers_placeholder">
+                                        <small data-translate="step2.dwellers_help">People living in the house</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="roofType" data-translate="step2.roof_type">Roof Type</label>
+                                    <div class="roof-type-selector">
+                                        <div class="roof-option" data-type="concrete">
+                                            <input type="radio" name="roofType" value="concrete" id="concrete">
+                                            <label for="concrete">
+                                                <i class="fas fa-building"></i>
+                                                <span data-translate="step2.concrete">Concrete/RCC</span>
+                                                <small data-translate="step2.concrete_desc">85% efficiency</small>
+                                            </label>
+                                        </div>
+                                        <div class="roof-option" data-type="tiles">
+                                            <input type="radio" name="roofType" value="tiles" id="tiles">
+                                            <label for="tiles">
+                                                <i class="fas fa-home"></i>
+                                                <span data-translate="step2.tiles">Clay Tiles</span>
+                                                <small data-translate="step2.tiles_desc">75% efficiency</small>
+                                            </label>
+                                        </div>
+                                        <div class="roof-option" data-type="metal">
+                                            <input type="radio" name="roofType" value="metal" id="metal">
+                                            <label for="metal">
+                                                <i class="fas fa-industry"></i>
+                                                <span data-translate="step2.metal">Metal Sheet</span>
+                                                <small data-translate="step2.metal_desc">90% efficiency</small>
+                                            </label>
+                                        </div>
+                                        <div class="roof-option" data-type="soil">
+                                            <input type="radio" name="roofType" value="soil" id="soil">
+                                            <label for="soil">
+                                                <i class="fas fa-leaf"></i>
+                                                <span data-translate="step2.soil">Soil/Thatch</span>
+                                                <small data-translate="step2.soil_desc">65% efficiency</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label data-translate="step2.open_space">Available Open Space</label>
+                                    <div class="space-selector">
+                                        <div class="space-option">
+                                            <input type="radio" name="openSpace" value="yes" id="spaceYes">
+                                            <label for="spaceYes" data-translate="step2.space_yes">Yes, I have open space</label>
+                                        </div>
+                                        <div class="space-option">
+                                            <input type="radio" name="openSpace" value="no" id="spaceNo">
+                                            <label for="spaceNo" data-translate="step2.space_no">No open space available</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="spaceAreaInput" class="space-area-input" style="display: none;">
+                                        <label for="openSpaceArea" data-translate="step2.space_area">Open Space Area (m²)</label>
+                                        <input type="number" id="openSpaceArea" placeholder="e.g., 50" min="1" step="0.1" data-translate-placeholder="step2.space_area_placeholder">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="step-actions">
+                                <button onclick="prevStep(1)" class="btn-secondary" data-translate="common.previous">
+                                    <i class="fas fa-arrow-left"></i> Previous
+                                </button>
+                                <button onclick="calculateRTRWH()" class="btn-primary" data-translate="step2.calculate">
+                                    Calculate Potential <i class="fas fa-calculator"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <!-- Step 3: Processing Animation -->
+                    <div class="assessment-step" id="processing">
+                        <div class="processing-container">
+                            <div class="processing-animation">
+                                <div class="water-tank">
+                                    <div class="tank-body">
+                                        <div class="water-fill" id="processingWaterFill"></div>
+                                        <div class="water-drops">
+                                            <div class="drop"></div>
+                                            <div class="drop"></div>
+                                            <div class="drop"></div>
+                                            <div class="drop"></div>
+                                            <div class="drop"></div>
+                                        </div>
+                                    </div>
+                                    <div class="tank-top"></div>
+                                </div>
+                                <h3 data-translate="processing.title">Calculating Your Rainwater Harvesting Potential...</h3>
+                                <p data-translate="processing.subtitle">Analyzing location data, rainfall patterns, and groundwater information</p>
+                                <div class="processing-steps">
+                                    <div class="process-step active" id="processStep1">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span data-translate="processing.step1">Fetching location data</span>
+                                    </div>
+                                    <div class="process-step" id="processStep2">
+                                        <i class="fas fa-cloud-rain"></i>
+                                        <span data-translate="processing.step2">Analyzing rainfall patterns</span>
+                                    </div>
+                                    <div class="process-step" id="processStep3">
+                                        <i class="fas fa-calculator"></i>
+                                        <span data-translate="processing.step3">Calculating potential</span>
+                                    </div>
+                                    <div class="process-step" id="processStep4">
+                                        <i class="fas fa-tools"></i>
+                                        <span data-translate="processing.step4">Generating recommendations</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 4: Results -->
+                    <div class="assessment-step" id="results">
+                        <div class="results-container">
+                            <div class="results-header">
+                                <h3 data-translate="results.title">Your RTRWH Assessment Report</h3>
+                                <div class="results-actions">
+                                    <button onclick="downloadReport()" class="btn-download" data-translate="results.download">
+                                        <i class="fas fa-download"></i> Download PDF
+                                    </button>
+                                    <button onclick="shareResults()" class="btn-share" data-translate="results.share">
+                                        <i class="fas fa-share"></i> Share
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="results-grid">
+                                <!-- Feasibility Card -->
+                                <div class="result-card feasibility-card">
+                                    <div class="card-header">
+                                        <i class="fas fa-check-circle"></i>
+                                        <h4 data-translate="results.feasibility">Feasibility Assessment</h4>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="feasibility-status" id="feasibilityStatus">
+                                            <span class="status-indicator"></span>
+                                            <span class="status-text"></span>
+                                        </div>
+                                        <div class="feasibility-details" id="feasibilityDetails"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Harvesting Potential Card -->
+                                <div class="result-card potential-card">
+                                    <div class="card-header">
+                                        <i class="fas fa-droplet"></i>
+                                        <h4 data-translate="results.potential">Rainwater Harvesting Potential</h4>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="potential-metrics">
+                                            <div class="metric">
+                                                <span class="metric-value" id="annualPotential">-</span>
+                                                <span class="metric-unit" data-translate="results.liters_year">Liters/Year</span>
+                                                <span class="metric-label" data-translate="results.annual">Annual Collection</span>
+                                            </div>
+                                            <div class="metric">
+                                                <span class="metric-value" id="dailyPotential">-</span>
+                                                <span class="metric-unit" data-translate="results.liters_day">Liters/Day</span>
+                                                <span class="metric-label" data-translate="results.daily">Daily Average</span>
+                                            </div>
+                                            <div class="metric">
+                                                <span class="metric-value" id="runoffGeneration">-</span>
+                                                <span class="metric-unit">%</span>
+                                                <span class="metric-label" data-translate="results.runoff">Runoff Efficiency</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Groundwater Info Card -->
+                                <div class="result-card groundwater-card">
+                                    <div class="card-header">
+                                        <i class="fas fa-water"></i>
+                                        <h4 data-translate="results.groundwater">Groundwater Information</h4>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="groundwater-info" id="groundwaterInfo">
+                                            <div class="info-item">
+                                                <span data-translate="results.aquifer_type">Principal Aquifer:</span>
+                                                <span id="aquiferType">-</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <span data-translate="results.water_depth">Depth to Water Level:</span>
+                                                <span id="waterDepth">-</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <span data-translate="results.recharge_rate">Recharge Rate:</span>
+                                                <span id="rechargeRate">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Recommended Structures Card -->
+                                <div class="result-card structures-card">
+                                    <div class="card-header">
+                                        <i class="fas fa-tools"></i>
+                                        <h4 data-translate="results.structures">Recommended Structures</h4>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="structures-list" id="structuresList">
+                                            <!-- Dynamic content will be inserted here -->
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Dimensions & Specifications Card -->
+                                <div class="result-card dimensions-card">
+                                    <div class="card-header">
+                                        <i class="fas fa-ruler-combined"></i>
+                                        <h4 data-translate="results.dimensions">Dimensions & Specifications</h4>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="dimensions-details" id="dimensionsDetails">
+                                            <!-- Dynamic content will be inserted here -->
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Cost Analysis Card -->
+                                <div class="result-card cost-card">
+                                    <div class="card-header">
+                                        <i class="fas fa-rupee-sign"></i>
+                                        <h4 data-translate="results.cost_analysis">Cost Analysis & Benefits</h4>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="cost-breakdown" id="costBreakdown">
+                                            <!-- Dynamic content will be inserted here -->
+                                        </div>
+                                        <div class="savings-chart" id="savingsChart">
+                                            <!-- Chart will be rendered here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="results-actions-bottom">
+                                <button onclick="startNewAssessment()" class="btn-secondary" data-translate="results.new_assessment">
+                                    <i class="fas fa-plus"></i> New Assessment
+                                </button>
+                                <button onclick="compareResults()" class="btn-secondary" data-translate="results.compare">
+                                    <i class="fas fa-balance-scale"></i> Compare Results
+                                </button>
+                                    <button onclick="saveReport()" class="btn-primary" data-translate="results.save">
+                                    <i class="fas fa-save"></i> Save to Reports
+                                </button>
+                                <button onclick="contactExpert()" class="btn-secondary" data-translate="results.expert">
+                                    <i class="fas fa-user-tie"></i> Consult Expert
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Info & Awareness Section -->
+        <section id="info" class="section info-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-info-circle"></i> <span data-translate="info.title">Learn About Rainwater Harvesting</span></h2>
+                    <p data-translate="info.subtitle">Comprehensive guide to rooftop rainwater harvesting and artificial recharge</p>
+                </div>
+                
+                <div class="info-content">
+                    <!-- Quick Guide Cards -->
+                    <div class="guide-cards">
+                        <div class="guide-card">
+                            <div class="card-icon">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <h3 data-translate="info.what_is_title">What is RTRWH?</h3>
+                            <p data-translate="info.what_is_desc">Rooftop Rainwater Harvesting is a technique of collecting and storing rainwater from rooftops for future use or groundwater recharge.</p>
+                        </div>
+                        
+                        <div class="guide-card">
+                            <div class="card-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <h3 data-translate="info.benefits_title">Benefits</h3>
+                            <p data-translate="info.benefits_desc">Reduces water bills, conserves groundwater, prevents flooding, and provides sustainable water supply during dry periods.</p>
+                        </div>
+                        
+                        <div class="guide-card">
+                            <div class="card-icon">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <h3 data-translate="info.components_title">System Components</h3>
+                            <p data-translate="info.components_desc">Catchment area, gutters, downpipes, first flush diverter, storage tank, and filtration system work together.</p>
+                        </div>
+                        
+                        <div class="guide-card">
+                            <div class="card-icon">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                            <h3 data-translate="info.environment_title">Environmental Impact</h3>
+                            <p data-translate="info.environment_desc">Reduces urban flooding, improves groundwater levels, and supports sustainable urban development.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ Section -->
+                    <div class="faq-section">
+                        <h3 data-translate="info.faq_title">Frequently Asked Questions</h3>
+                        <div class="faq-container">
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleFAQ(this)">
+                                    <span data-translate="faq.q1">How much rainwater can I collect from my roof?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="faq-answer">
+                                    <p data-translate="faq.a1">The amount depends on your roof area, local rainfall, and collection efficiency. Use our calculator to get accurate estimates for your location.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleFAQ(this)">
+                                    <span data-translate="faq.q2">What is the cost of setting up RTRWH?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="faq-answer">
+                                    <p data-translate="faq.a2">Costs vary from ₹15,000 to ₹1,50,000 depending on system complexity. Basic systems cost around ₹25,000-50,000 for average homes.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleFAQ(this)">
+                                    <span data-translate="faq.q3">Is rainwater safe for drinking?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="faq-answer">
+                                    <p data-translate="faq.a3">With proper filtration and treatment, rainwater can be made potable. First flush diversion and multi-stage filtration are essential.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleFAQ(this)">
+                                    <span data-translate="faq.q4">What maintenance is required?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="faq-answer">
+                                    <p data-translate="faq.a4">Regular cleaning of gutters, first flush diverters, and storage tanks. Filter replacement every 6-12 months depending on usage.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="faq-item">
+                                <div class="faq-question" onclick="toggleFAQ(this)">
+                                    <span data-translate="faq.q5">Are there government subsidies available?</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="faq-answer">
+                                    <p data-translate="faq.a5">Many states offer subsidies and tax benefits for rainwater harvesting. Check with local authorities for current schemes.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- CGWB Guidelines -->
+                    <div class="guidelines-section">
+                        <h3 data-translate="info.guidelines_title">CGWB Guidelines & Resources</h3>
+                        <div class="guidelines-grid">
+                            <div class="guideline-item">
+                                <i class="fas fa-file-pdf"></i>
+                                <h4 data-translate="info.manual_title">RTRWH Manual</h4>
+                                <p data-translate="info.manual_desc">Comprehensive technical manual by Central Ground Water Board</p>
+                                <a href="#" class="btn-link" data-translate="info.download">Download PDF</a>
+                            </div>
+                            
+                            <div class="guideline-item">
+                                <i class="fas fa-video"></i>
+                                <h4 data-translate="info.videos_title">Training Videos</h4>
+                                <p data-translate="info.videos_desc">Step-by-step installation and maintenance guides</p>
+                                <a href="#" class="btn-link" data-translate="info.watch">Watch Videos</a>
+                            </div>
+                            
+                            <div class="guideline-item">
+                                <i class="fas fa-phone"></i>
+                                <h4 data-translate="info.helpline_title">Expert Helpline</h4>
+                                <p data-translate="info.helpline_desc">Connect with CGWB experts for technical assistance</p>
+                                <a href="#" class="btn-link" data-translate="info.contact">Contact Expert</a>
+                            </div>
+                            
+                            <div class="guideline-item">
+                                <i class="fas fa-map"></i>
+                                <h4 data-translate="info.locations_title">Success Stories</h4>
+                                <p data-translate="info.locations_desc">Real implementations across different regions</p>
+                                <a href="#" class="btn-link" data-translate="info.explore">Explore Cases</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Regional Tips -->
+                    <div class="regional-tips">
+                        <h3 data-translate="info.regional_title">Regional Considerations</h3>
+                        <div class="tips-container">
+                            <div class="tip-card" data-region="north">
+                                <h4 data-translate="info.north_title">Northern India</h4>
+                                <p data-translate="info.north_desc">Focus on groundwater recharge structures due to alluvial aquifers. Recharge pits and trenches are highly effective.</p>
+                            </div>
+                            
+                            <div class="tip-card" data-region="south">
+                                <h4 data-translate="info.south_title">Southern India</h4>
+                                <p data-translate="info.south_desc">Hard rock aquifers benefit from recharge wells and percolation tanks. Check wells for existing bore wells.</p>
+                            </div>
+                            
+                            <div class="tip-card" data-region="coastal">
+                                <h4 data-translate="info.coastal_title">Coastal Areas</h4>
+                                <p data-translate="info.coastal_desc">Prevent saltwater intrusion through strategic freshwater recharge. Use injection wells with proper filtration.</p>
+                            </div>
+                            
+                            <div class="tip-card" data-region="arid">
+                                <h4 data-translate="info.arid_title">Arid Regions</h4>
+                                <p data-translate="info.arid_desc">Maximize collection efficiency with covered storage and minimal evaporation losses. Every drop counts!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section reports-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> <span data-translate="reports.title">Assessment Reports</span></h2>
+                    <p data-translate="reports.subtitle">View and manage your RTRWH assessment reports</p>
+                </div>
+                
+                <div class="reports-content">
+                    <div class="reports-toolbar">
+                        <div class="toolbar-left">
+                            <button onclick="exportAllReports()" id="exportAllReports" class="btn-secondary" data-translate="reports.export_all">
+                                <i class="fas fa-download"></i> Export All
+                            </button>
+                            <button onclick="compareReports()" class="btn-secondary" data-translate="reports.compare">
+                                <i class="fas fa-balance-scale"></i> Compare
+                            </button>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="search-box">
+                                <input type="text" placeholder="Search reports..." data-translate-placeholder="reports.search_placeholder" id="searchReports">
+                                <i class="fas fa-search"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="reports-grid" id="reportsContainer">
+                        <!-- Reports will be dynamically loaded here -->
+                        <div class="empty-reports">
+                            <i class="fas fa-file-alt"></i>
+                            <h3 data-translate="reports.no_reports">No Reports Yet</h3>
+                            <p data-translate="reports.no_reports_desc">Complete an assessment to generate your first report</p>
+                            <button onclick="startAssessment()" class="btn-primary" data-translate="reports.start_assessment">
+                                <i class="fas fa-plus"></i> Start Assessment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="section settings-section">
+            <div class="container">
+                <!-- Modern Settings Header -->
+                <div class="settings-header">
+                    <h2 class="settings-title">
+                        <i class="fas fa-cog settings-icon"></i>
+                        <span data-translate="settings.title">Settings</span>
+                    </h2>
+                    <p class="settings-subtitle" data-translate="settings.subtitle">Manage your account, preferences, and notifications</p>
+                </div>
+
+                <!-- Settings Card Container -->
+                <div class="settings-card">
+                    <!-- Tab Navigation -->
+                    <div class="settings-tabs">
+                        <button class="settings-tab active" data-tab="profile">
+                            <i class="fas fa-user"></i>
+                            <span data-translate="settings.profile">Profile</span>
+                        </button>
+                        <button class="settings-tab" data-tab="preferences">
+                            <i class="fas fa-sliders-h"></i>
+                            <span data-translate="settings.preferences">Preferences</span>
+                        </button>
+                        <button class="settings-tab" data-tab="account">
+                            <i class="fas fa-shield-alt"></i>
+                            <span data-translate="settings.account">Account</span>
+                        </button>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div class="settings-content">
+                        <!-- Profile Tab -->
+                        <div class="tab-content active" id="profileTab">
+                            <div class="content-section">
+                                <h3 class="section-title" data-translate="settings.profile_info">Profile Information</h3>
+                                <form class="settings-form" id="profileForm">
+                                    <div class="form-group">
+                                        <label for="profileName" data-translate="settings.name">Name</label>
+                                        <input type="text" id="profileName" name="name" placeholder="Enter your full name" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="profileEmail" data-translate="settings.email">Email</label>
+                                        <input type="email" id="profileEmail" name="email" readonly class="readonly-input">
+                                        <small class="help-text" data-translate="settings.email_readonly">Email cannot be changed</small>
+                                    </div>
+                                    <button type="submit" class="save-btn">
+                                        <i class="fas fa-save"></i>
+                                        <span data-translate="settings.save_changes">Save Changes</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Preferences Tab -->
+                        <div class="tab-content" id="preferencesTab">
+                            <div class="content-section">
+                                <h3 class="section-title" data-translate="settings.app_preferences">Application Preferences</h3>
+                                <form class="settings-form" id="preferencesForm">
+                                    <div class="form-group">
+                                        <label for="prefLanguage" data-translate="settings.language">Language</label>
+                                        <select id="prefLanguage" name="language" class="select-input">
+                                            <option value="en">🇺🇸 English</option>
+                                            <option value="hi">🇮🇳 हिंदी</option>
+                                            <option value="mr">🇮🇳 मराठी</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="prefUnits" data-translate="settings.units">Units</label>
+                                        <select id="prefUnits" name="units" class="select-input">
+                                            <option value="metric">Metric (L, m²)</option>
+                                            <option value="imperial">Imperial (gal, ft²)</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="section-label" data-translate="settings.notifications">Notifications</label>
+                                        <div class="toggle-group">
+                                            <div class="toggle-item">
+                                                <span class="toggle-label" data-translate="settings.email_notifications">Email notifications</span>
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" id="emailNotifications" name="emailNotifications" checked>
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <span class="toggle-label" data-translate="settings.browser_notifications">Browser notifications</span>
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" id="browserNotifications" name="browserNotifications" checked>
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="save-btn">
+                                        <i class="fas fa-save"></i>
+                                        <span data-translate="settings.save_preferences">Save Preferences</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Account Tab -->
+                        <div class="tab-content" id="accountTab">
+                            <div class="content-section">
+                                <h3 class="section-title" data-translate="settings.account_management">Account Management</h3>
+                                
+                                <div class="account-stats">
+                                    <div class="stat-card">
+                                        <div class="stat-icon">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </div>
+                                        <div class="stat-info">
+                                            <span class="stat-label" data-translate="settings.member_since">Member since</span>
+                                            <span class="stat-value" id="memberSince">-</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="stat-card">
+                                        <div class="stat-icon">
+                                            <i class="fas fa-chart-line"></i>
+                                        </div>
+                                        <div class="stat-info">
+                                            <span class="stat-label" data-translate="settings.total_assessments">Total Assessments</span>
+                                            <span class="stat-value" id="totalAssessments">0</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="stat-card">
+                                        <div class="stat-icon">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div class="stat-info">
+                                            <span class="stat-label" data-translate="settings.last_login">Last login</span>
+                                            <span class="stat-value" id="lastLogin">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="danger-zone">
+                                    <h4 class="danger-title" data-translate="settings.danger_zone">Danger Zone</h4>
+                                    <p class="danger-warning" data-translate="settings.danger_warning">These actions are irreversible. Please proceed with caution.</p>
+                                    
+                                    <div class="danger-actions">
+                                        <button class="danger-btn secondary" onclick="window.app?.auth?.showChangePassword?.()">
+                                            <i class="fas fa-key"></i>
+                                            <span data-translate="settings.change_password">Change Password</span>
+                                        </button>
+                                        
+                                        <button class="danger-btn secondary" onclick="window.app?.auth?.logout?.()">
+                                            <i class="fas fa-sign-out-alt"></i>
+                                            <span data-translate="settings.logout">Logout</span>
+                                        </button>
+                                        
+                                        <button class="danger-btn primary" onclick="confirmDeleteAccount()">
+                                            <i class="fas fa-trash"></i>
+                                            <span data-translate="settings.delete_account">Delete Account</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Authentication Modal -->
+    <div class="modal-overlay hidden" id="authModal" onclick="closeAuthModal()">
+        <div class="modal-content auth-modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="authModalTitle" data-translate="auth.login">Login</h3>
+                <button class="modal-close" onclick="closeAuthModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Login Form -->
+                <form class="auth-form" id="loginForm" style="display: block;">
+                    <div class="form-group">
+                        <label for="loginEmail" data-translate="auth.email">Email</label>
+                        <input type="email" id="loginEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword" data-translate="auth.password">Password</label>
+                        <input type="password" id="loginPassword" name="password" required>
+                    </div>
+                    <button type="submit" class="btn-primary full-width" data-translate="auth.login">Login</button>
+                    
+                    <div class="auth-switch">
+                        <span data-translate="auth.no_account">Don't have an account?</span>
+                        <a href="#" onclick="switchAuthForm('register')" data-translate="auth.register">Register</a>
+                    </div>
+                </form>
+
+                <!-- Register Form -->
+                <form class="auth-form" id="registerForm" style="display: none;">
+                    <div class="form-group">
+                        <label for="registerName" data-translate="auth.name">Name</label>
+                        <input type="text" id="registerName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail" data-translate="auth.email">Email</label>
+                        <input type="email" id="registerEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword" data-translate="auth.password">Password</label>
+                        <input type="password" id="registerPassword" name="password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword" data-translate="auth.confirm_password">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn-primary full-width" data-translate="auth.register">Register</button>
+                    
+                    <div class="auth-switch">
+                        <span data-translate="auth.have_account">Already have an account?</span>
+                        <a href="#" onclick="switchAuthForm('login')" data-translate="auth.login">Login</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal-overlay hidden" id="changePasswordModal" onclick="closeChangePasswordModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 data-translate="settings.change_password">Change Password</h3>
+                <button class="modal-close" onclick="closeChangePasswordModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="form-group">
+                        <label for="currentPassword" data-translate="settings.current_password">Current Password</label>
+                        <input type="password" id="currentPassword" name="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword" data-translate="settings.new_password">New Password</label>
+                        <input type="password" id="newPassword" name="newPassword" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmNewPassword" data-translate="settings.confirm_new_password">Confirm New Password</label>
+                        <input type="password" id="confirmNewPassword" name="confirmNewPassword" required minlength="6">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" onclick="closeChangePasswordModal()" data-translate="common.cancel">Cancel</button>
+                        <button type="submit" class="btn-primary" data-translate="settings.update_password">Update Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4 data-translate="footer.about_title">About RTRWH Tool</h4>
+                    <p data-translate="footer.about_desc">Developed in collaboration with Central Ground Water Board (CGWB) to promote sustainable groundwater conservation through rooftop rainwater harvesting.</p>
+                </div>
+                <div class="footer-section">
+                    <h4 data-translate="footer.links_title">Quick Links</h4>
+                    <ul>
+                        <li><a href="#assessment" data-translate="footer.assessment">Start Assessment</a></li>
+                        <li><a href="#info" data-translate="footer.guidelines">CGWB Guidelines</a></li>
+                        <li><a href="#reports" data-translate="footer.reports">My Reports</a></li>
+                        <li><a href="#" data-translate="footer.contact">Contact Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 data-translate="footer.support_title">Support</h4>
+                    <ul>
+                        <li><a href="#" data-translate="footer.help">Help Center</a></li>
+                        <li><a href="#" data-translate="footer.tutorials">Video Tutorials</a></li>
+                        <li><a href="#" data-translate="footer.expert">Expert Consultation</a></li>
+                        <li><a href="#" data-translate="footer.feedback">Feedback</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4 data-translate="footer.connect_title">Connect</h4>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                    <p data-translate="footer.government">A Government of India Initiative</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 RTRWH Assessment Tool. <span data-translate="footer.copyright">Built for sustainable water management and groundwater conservation.</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script>
+        // Debug: Check jsPDF UMD namespace
+        const jsPDFCtor = window.jspdf?.jsPDF || window.jsPDF;
+        console.log('jsPDF detected:', !!jsPDFCtor);
+    </script>
+    <!-- PDF Generation Libraries -->
+    <script src="js/direct-pdf.js"></script>
+    <script src="js/simple-pdf.js"></script>
+    <script src="js/pdf-generator.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="js/translations.js"></script>
+    <script src="js/location.js"></script>
+    <script src="js/structures.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
